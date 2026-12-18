@@ -1,97 +1,60 @@
-# sentiment-analysis-crypto-news
-This is a project about Crypto news sentiment analysis, which is made as a portfolio project.
-
-Based on the content extracted from the Jupyter Notebook, here's a sample **README** for the GitHub repository. This README will give an overview of what the project does, what libraries it uses, and what users can expect from the repository.
-
----
-
 # Crypto News Sentiment Analysis
 
-This project is focused on analyzing cryptocurrency news and extracting sentiment from the articles. Using natural language processing (NLP) techniques, we process the news data, clean it, and perform sentiment analysis to understand the overall tone of the articles (positive, negative, or neutral). 
+> An NLP pipeline that cleans 31,000 crypto news articles and trains classifiers to predict whether a story is positive, negative or neutral.
 
-## Project Overview
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikitlearn&logoColor=white)
+![NLTK](https://img.shields.io/badge/NLTK-NLP-154F5B?style=flat)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat&logo=jupyter&logoColor=white)
 
-The goal of this project is to:
+## Dataset
 
-- Clean and preprocess news text data.
-- Extract sentiment-related features like polarity and subjectivity.
-- Perform exploratory data analysis (EDA) and visualize trends in cryptocurrency news.
-- Provide a foundation for further analysis or predictive modeling based on news sentiment.
+31,037 articles from CoinTelegraph, CryptoNews and CryptoPotato, published between October 2021 and December 2023. Each row has the title, full text, source, subject and a sentiment label (class, polarity and subjectivity).
 
-## Technologies Used
+## Pipeline
 
-- **Python Libraries**:
-  - `pandas` – Data manipulation and analysis
-  - `matplotlib`, `seaborn` – Data visualization
-  - `nltk` – Natural language processing (NLP)
-  - `sklearn` – Machine learning (for splitting data)
-  
-- **NLP Techniques**:
-  - Tokenization
-  - Lemmatization
-  - Sentiment extraction
+1. **Cleaning:** lowercasing, removing punctuation, numbers and stopwords, then lemmatizing with NLTK.
+2. **Exploration:** class balance, polarity and subjectivity distributions, word clouds per sentiment.
+3. **Features:** TF-IDF vectors of the cleaned text.
+4. **Models:** Logistic Regression, Multinomial Naive Bayes and a Support Vector Machine, compared on the same train/test split.
 
-## Features
+## Results
 
-- **Data Preprocessing**: 
-    - The text is cleaned by removing punctuation, stopwords, and unnecessary characters.
-    - Words are lemmatized to ensure that they are in their root form.
+| Model | Accuracy |
+|---|---|
+| **Logistic Regression** | **80.2%** |
+| Support Vector Machine | 79.1% |
+| Multinomial Naive Bayes | 55.7% |
 
-- **Sentiment Extraction**:
-    - Sentiment classes (positive, negative, neutral) and sentiment polarity (scale from -1 to 1) are extracted from the articles.
-    - The project handles sentiment data and processes it into usable formats for analysis.
+Logistic Regression gives the best balance of accuracy and speed, which makes it a good fit for scoring a live news feed.
 
-## Installation
+## Run it
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/cryptonews-sentiment-analysis.git
-   ```
-
-2. Install the required libraries:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Download any necessary datasets (like the `cryptonews.csv`).
-
-## Usage
-
-1. **Data Loading**: 
-    - The data is loaded from a CSV file containing cryptocurrency news articles.
-  
-2. **Preprocessing**: 
-    - The preprocessing function cleans the text by:
-      - Lowercasing the text
-      - Removing punctuation and stopwords
-      - Lemmatizing words
-    
-3. **Sentiment Extraction**: 
-    - The `extract_sentiment_info` function parse sentiment data, extracting classes (positive/negative/neutral), polarity, and subjectivity.
-
-4. **Exploratory Data Analysis (EDA)**: 
-    - Various visualizations and insights are generated to help understand the data trends.
-
-## Example
-
-The repository includes a Jupyter Notebook with a series of steps:
-
-```python
-# Load the data
-df = pd.read_csv('cryptonews.csv')
-
-# Preprocess the text
-df['processed_text'] = df['text'].apply(preprocess_text)
-
-# Extract sentiment features
-df[['class', 'polarity', 'subjectivity']] = df['sentiment'].apply(lambda x: pd.Series(extract_sentiment_info(x)))
+```bash
+git clone https://github.com/debosli/sentiment-analysis-crypto-news.git
+cd sentiment-analysis-crypto-news
+pip install -r requirements.txt
+jupyter notebook "Sentiment analysis (Crypto News)/Crypto_News.ipynb"
 ```
 
-You can follow the notebook to analyze and visualize sentiment trends.
+The notebook downloads the NLTK stopwords, tokenizer and WordNet data on first run.
 
-## Contributing
+## Project structure
 
-Feel free to fork the repository, make changes, and create a pull request if you'd like to contribute.
----
+```
+├── Sentiment analysis (Crypto News)/
+│   ├── Crypto_News.ipynb   # full analysis and model training
+│   └── cryptonews.csv      # dataset
+├── requirements.txt
+└── README.md
+```
 
-This README provides a clear and concise overview of the project and its contents, helping others understand what the repository is about and how they can use or contribute to it.
+## Ideas for next steps
+
+- Fine-tune a transformer (FinBERT or IndoBERT style) and compare against TF-IDF baselines
+- Join sentiment with daily BTC price to test whether news tone leads price moves
+- Serve the best model as a small API for real time scoring
+
+## License
+
+MIT
